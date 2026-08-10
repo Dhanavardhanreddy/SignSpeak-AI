@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SignSpeak AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="brand">
+        <div class="logo">✋</div>
+
+        <div>
+            <h1>SignSpeak AI</h1>
+            <p>Smart Healthcare Communication Assistant</p>
+        </div>
+    </div>
+
+    <div class="status">
+        <span></span>
+        System Ready
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div>
+            <div class="badge">
+                PATIENT COMMUNICATION
+            </div>
+
+            <h2>
+                Your signs.
+                <span>Your voice.</span>
+            </h2>
+
+            <p>
+                Communicate your needs with doctors and nurses
+                using hand signs.
+            </p>
+        </div>
+
+        <div class="healthcare">
+            🏥 Healthcare Mode
+        </div>
+
+    </section>
+
+
+    <!-- CAMERA + AI -->
+
+    <section class="main-grid">
+
+        <!-- CAMERA -->
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <div>
+                    <h3>📷 Live Sign Detection</h3>
+
+                    <p>
+                        Show your hand sign clearly to the camera.
+                    </p>
+                </div>
+
+                <div
+                    id="cameraStatus"
+                    class="camera-status"
+                >
+                    Camera Off
+                </div>
+
+            </div>
+
+
+            <div class="camera-box">
+
+                <video
+                    id="camera"
+                    autoplay
+                    playsinline
+                ></video>
+
+                <canvas id="landmarkCanvas"></canvas>
+
+                <div
+                    id="cameraPlaceholder"
+                    class="camera-placeholder"
+                >
+                    <div>📷</div>
+
+                    <h3>Camera is off</h3>
+
+                    <p>
+                        Start the camera to begin sign recognition.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <button
+                id="cameraButton"
+                class="primary"
+            >
+                📷 Start Camera
+            </button>
+
+        </div>
+
+
+        <!-- AI RESULT -->
+
+        <div class="card ai-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h3>🧠 AI Recognition</h3>
+                    <p>SignSpeak AI prediction</p>
+                </div>
+
+                <div class="ai-badge">
+                    AI
+                </div>
+
+            </div>
+
+
+            <div class="gesture">
+                ✋
+            </div>
+
+
+            <div class="detected-label">
+                DETECTED SIGN
+            </div>
+
+
+            <h2 id="detectedSign">
+                Waiting...
+            </h2>
+
+
+            <div class="confidence-row">
+
+                <span>Confidence</span>
+
+                <strong id="confidenceText">
+                    0%
+                </strong>
+
+            </div>
+
+
+            <div class="confidence-bar">
+
+                <div
+                    id="confidenceFill"
+                    class="confidence-fill"
+                ></div>
+
+            </div>
+
+
+            <div class="hands-row">
+
+                <span>Hands detected</span>
+
+                <strong id="handsDetected">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PATIENT MESSAGE -->
+
+    <section class="card message-card">
+
+        <div class="card-header">
+
+            <div>
+                <h3>💬 Patient Message</h3>
+
+                <p>
+                    This message can be spoken to healthcare staff.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div
+            id="patientMessage"
+            class="patient-message"
+        >
+            Your message will appear here...
+        </div>
+
+
+        <div class="buttons">
+
+            <button
+                id="speakButton"
+                class="primary"
+            >
+                🔊 Speak
+            </button>
+
+
+            <button
+                id="recordButton"
+                class="secondary"
+            >
+                🔴 Record Sentence
+            </button>
+
+
+            <button
+                id="clearButton"
+                class="secondary"
+            >
+                🗑 Clear
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- QUICK COMMUNICATION -->
+
+    <section class="quick-section">
+
+        <h2>Quick Communication</h2>
+
+        <p class="section-description">
+            Common patient requests
+        </p>
+
+
+        <div class="quick-grid">
+
+            <button
+                class="quick-card"
+                data-message="I need water, please."
+            >
+                <span>💧</span>
+                <strong>Water</strong>
+            </button>
+
+
+            <button
+                class="quick-card"
+                data-message="I am in pain."
+            >
+                <span>🤕</span>
+                <strong>Pain</strong>
+            </button>
+
+
+            <button
+                class="quick-card"
+                data-message="I need my medicine."
+            >
+                <span>💊</span>
+                <strong>Medicine</strong>
+            </button>
+
+
+            <button
+                class="quick-card"
+                data-message="Please help me."
+            >
+                <span>🆘</span>
+                <strong>Help</strong>
+            </button>
+
+
+            <button
+                class="quick-card"
+                data-message="Please call the nurse."
+            >
+                <span>👩‍⚕️</span>
+                <strong>Nurse</strong>
+            </button>
+
+
+            <button
+                class="quick-card"
+                data-message="I need a doctor, please."
+            >
+                <span>👨‍⚕️</span>
+                <strong>Doctor</strong>
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTORY -->
+
+    <section class="card history-card">
+
+        <div class="history-heading">
+
+            <div>
+                <h2>Recent Requests</h2>
+
+                <p>
+                    Patient communication history
+                </p>
+            </div>
+
+
+            <button id="clearHistory">
+                Clear History
+            </button>
+
+        </div>
+
+
+        <div id="history">
+
+            <div class="empty-history">
+                💬
+                <p>No requests yet.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <strong>SignSpeak AI</strong>
+
+    <span>
+        Communication support for speech-impaired patients
+    </span>
+
+</footer>
+
+
+<script
+    src="{{ url_for('static', filename='js/app.js') }}"
+></script>
+
+</body>
+</html>

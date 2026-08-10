@@ -1,0 +1,11 @@
+.venv/ 
+.git_backup/ 
+__pycache__/ 
+*.pyc 
+*.csv 
+*.vscode/ 
+.idea/ 
+*.log 
+signspeak_model.pkl 
+class_names.pkl 
+model_info.pkl
