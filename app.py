@@ -7,6 +7,9 @@ import base64
 
 app = Flask(__name__)
 
+# Keep OpenCV from competing with MediaPipe for CPU threads on every request.
+cv2.setNumThreads(1)
+
 # =========================================================
 # LOAD MODEL
 # =========================================================
@@ -25,9 +28,11 @@ print("Model loaded successfully.")
 mp_hands = mp.solutions.hands
 
 hands = mp_hands.Hands(
-    static_image_mode=True,
+    static_image_mode=False,
     max_num_hands=2,
-    min_detection_confidence=0.5
+    model_complexity=0,
+    min_detection_confidence=0.5,
+    min_tracking_confidence=0.5
 )
 
 
@@ -259,27 +264,17 @@ def predict():
         # AI prediction
         # -------------------------------------------------
 
-        prediction = model.predict(
-            features
-        )[0]
-
         probabilities = model.predict_proba(
             features
         )[0]
 
-        confidence = float(
-            np.max(probabilities)
-        )
+        best_index = int(np.argmax(probabilities))
+        prediction = model.classes_[best_index]
+        confidence = float(probabilities[best_index])
 
         message = MESSAGE_MAP.get(
             prediction,
             prediction
-        )
-
-        print(
-            f"Hands: {hand_count} | "
-            f"Prediction: {prediction:12} | "
-            f"Confidence: {confidence * 100:.2f}%"
         )
 
         return jsonify({

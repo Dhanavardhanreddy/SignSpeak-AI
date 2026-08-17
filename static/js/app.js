@@ -27,6 +27,10 @@ const clearHistory = document.getElementById("clearHistory");
 let cameraStream = null;
 let predictionTimer = null;
 let predictionRunning = false;
+const captureCanvas = document.createElement("canvas");
+const captureContext = captureCanvas.getContext("2d", {
+    alpha: false
+});
 
 let recording = false;
 // ==========================================
@@ -77,8 +81,9 @@ cameraButton.addEventListener("click", async () => {
             await navigator.mediaDevices.getUserMedia({
 
                 video: {
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
+                    width: { ideal: 640 },
+                    height: { ideal: 480 },
+                    frameRate: { ideal: 30, max: 30 }
                 },
 
                 audio: false
@@ -204,12 +209,9 @@ function startPrediction() {
     }
 
 
-    // Prediction every 300ms
-    predictionTimer =
-        setInterval(
-            captureAndPredict,
-            300
-        );
+    // Start immediately. Each following capture is queued only after the
+    // previous response returns, so the overlay never trails a backlog.
+    captureAndPredict();
 }
 
 
@@ -247,44 +249,33 @@ async function captureAndPredict() {
 
     try {
 
-        // --------------------------------------
-        // CREATE CANVAS
-        // --------------------------------------
-
-        const canvas =
-            document.createElement("canvas");
-
-
-        const targetWidth = 640;
+        // Reuse one smaller canvas. Creating a canvas and sending 480px JPEGs
+        // for every frame needlessly delayed the landmark overlay.
+        const targetWidth = 384;
 
         const ratio =
             camera.videoHeight /
             camera.videoWidth;
 
 
-        canvas.width =
-            targetWidth;
+        captureCanvas.width = targetWidth;
 
-        canvas.height =
+        captureCanvas.height =
             Math.round(
                 targetWidth * ratio
             );
-
-
-        const context =
-            canvas.getContext("2d");
 
 
         // --------------------------------------
         // COPY CAMERA FRAME
         // --------------------------------------
 
-        context.drawImage(
+        captureContext.drawImage(
             camera,
             0,
             0,
-            canvas.width,
-            canvas.height
+            captureCanvas.width,
+            captureCanvas.height
         );
 
 
@@ -293,9 +284,9 @@ async function captureAndPredict() {
         // --------------------------------------
 
         const image =
-            canvas.toDataURL(
+            captureCanvas.toDataURL(
                 "image/jpeg",
-                0.75
+                0.5
             );
 
 
@@ -335,11 +326,6 @@ async function captureAndPredict() {
             await response.json();
 
 
-        console.log(
-            "AI:",
-            result
-        );
-
         drawHandLandmarks(
             result.landmarks || []
         );
@@ -362,6 +348,12 @@ async function captureAndPredict() {
     finally {
 
         predictionRunning = false;
+
+        // Aim for responsive updates, but let the server finish before the
+        // next frame is captured. This prevents stale frames queuing up.
+        if (cameraStream) {
+            predictionTimer = setTimeout(captureAndPredict, 35);
+        }
     }
 }
 

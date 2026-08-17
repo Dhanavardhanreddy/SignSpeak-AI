@@ -431,6 +431,25 @@ button {
 }
 
 
+/* GESTURE REFERENCE */
+
+.reference-card {
+    margin-top: 22px;
+}
+
+.gesture-reference {
+    display: block;
+
+    width: 100%;
+    max-width: 960px;
+
+    margin: auto;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+
 /* QUICK COMMUNICATION */
 
 .quick-section {
